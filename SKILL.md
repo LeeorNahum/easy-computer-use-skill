@@ -1,10 +1,10 @@
 ---
 name: "easy-computer-use"
 description: "Use when a task needs the user's Windows desktop, from any harness: operating a native window, dialog, or app that has no command line, including a file picker or a save or print dialog, or working any window on screen through the mouse and keyboard. Also use when setting up the windows-mcp MCP server on a machine, or when it hangs, seems to be missing, lists no windows, or reports an action that did not happen. Drives the Windows desktop through the windows-mcp MCP server, and gives the setup, the order of calls, and the traps."
-compatibility: "Needs the windows-mcp MCP server registered in the harness and uv with uvx. Windows only."
+compatibility: "Needs the windows-mcp MCP server registered in the harness and uv. Windows only."
 metadata:
   author: "Leeor Nahum"
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Easy Computer Use
