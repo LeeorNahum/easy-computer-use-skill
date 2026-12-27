@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><title>TITLE</title><style>body{font:14px sans-serif}</style>
+<button id=send>Send</button> <label><input type=checkbox id=agree>Agree</label>
+<div id=list></div>
+<input id=digits aria-label="Amount"> <input id=size role=combobox aria-label="Size">
+<div id=composer contenteditable aria-label="Composer" style="border:1px solid;width:300px;height:40px"></div>
+<div id=chat contenteditable role=textbox aria-label="Chat" style="border:1px solid;width:300px;height:40px"></div>
+<div id=plain contenteditable role=textbox aria-label="Plain" style="border:1px solid;width:300px;height:30px"></div>
+<div id=dead style="width:200px;height:40px;background:#cde" role=button tabindex=0>Quiet</div>
+<input type=password id=pw aria-label="Password"> <p id=echo>none</p>
+<button id=more aria-haspopup=menu>More</button><div id=menu role=menu hidden><div role=menuitem tabindex=-1>Archive</div></div>
+<script>
+const put=(got,detail='')=>fetch('/log',{method:'POST',body:JSON.stringify({ at: performance.timeOrigin + performance.now(), got,detail:String(detail)}),keepalive:true});const $=i=>document.getElementById(i);
+$('send').onclick=()=>put('send');$('agree').onchange=()=>put('agree',$('agree').checked);
+for(const n of ['Invoice 12','Invoice 13']){const d=document.createElement('div');d.innerHTML=`<span>${n}</span> <button>Delete</button>`;d.lastChild.onclick=()=>{put('deleted',n);d.remove()};$('list').append(d)}
+$('digits').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'');put('digits',e.target.value)};
+$('size').oninput=e=>{if(!e.target.value.endsWith(' pt'))e.target.value+=' pt';put('size',e.target.value)};
+$('more').onclick=()=>{$('menu').hidden=false;put('menu opened')};window.addEventListener('blur',()=>{if(!$('menu').hidden){$('menu').hidden=true;put('menu closed')}});
+$('pw').oninput=e=>{$('echo').textContent=e.target.value+' is weak'};
+$("plain").oninput=()=>put("plain",$("plain").textContent);let made=0;const wire=c=>{c.oninput=()=>{const n=c.cloneNode(true);wire(n);c.replaceWith(n);n.focus();put('composer',n.textContent+' #'+ ++made)}};wire($("composer"));wire($("chat"));
+</script>

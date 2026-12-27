@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>TITLE</title><style>body{font:14px sans-serif;margin:10px}div{margin:6px 0}[role=option]{border:1px solid;width:120px}</style>
+<div><input id="left" aria-label="Left"></div><div><button id="press">Press</button></div><div><label><input type="checkbox" id="tick">Tick</label></div><div><label><input type="radio" name="p" checked>First</label><label><input type="radio" name="p" id="second">Second</label></div>
+<div role="listbox" aria-label="Rows"><div role="option" tabindex="0">Row 1</div><div role="option" tabindex="0">Row 2</div></div><div><select id="size" aria-label="Size"><option>Small<option>Medium<option>Large</select></div><div><input id="name" aria-label="Name"></div><div><input id="keys" aria-label="Keys"></div><div><input type="file" id="file" aria-label="Browse"></div>
+<script>
+// The page of alerts.test.mjs. Each control can show an alert when something is done to it, once it was armed.
+let armed = ''; const tell = (what) => navigator.sendBeacon('/log', JSON.stringify(what)), did = (what) => { if (armed !== what) return; armed = ''; tell({ asks: what }); alert('Is this right?'); tell({ answered: what }); }, on = (id, event, what, when = () => true) => document.getElementById(id).addEventListener(event, (e) => { if (when(e)) did(what); });
+on('left', 'blur', 'leave'); on('press', 'click', 'press'); on('tick', 'change', 'tick'); on('second', 'change', 'pick'); on('size', 'change', 'list'); on('name', 'input', 'fill'); on('keys', 'keydown', 'key', (e) => e.key === 'Enter'); on('file', 'change', 'file'); document.querySelectorAll('[role=option]').forEach((e) => e.addEventListener('click', () => did('row')));
+(async () => { for (;;) { try { const order = await (await fetch('/order')).text(); if (order) { armed = order.slice(4); tell({ did: order }); } } catch { await new Promise((r) => setTimeout(r, 200)); } } })();
+</script>

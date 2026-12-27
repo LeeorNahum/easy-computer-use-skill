@@ -1,0 +1,306 @@
+{
+  "ms-settings:": [
+    "settings",
+    "windows settings",
+    "settings app"
+  ],
+  "ms-settings:bluetooth": [
+    "bluetooth settings",
+    "bluetooth"
+  ],
+  "ms-settings:connecteddevices": [
+    "devices",
+    "device settings",
+    "connected devices"
+  ],
+  "ms-settings:printers": [
+    "printers",
+    "printer settings",
+    "printers and scanners"
+  ],
+  "ms-settings:mousetouchpad": [
+    "mouse settings",
+    "mouse"
+  ],
+  "ms-settings:devices-touchpad": [
+    "touchpad settings",
+    "touchpad"
+  ],
+  "ms-settings:typing": [
+    "typing settings",
+    "typing"
+  ],
+  "ms-settings:display": [
+    "display settings",
+    "display",
+    "screen settings",
+    "resolution"
+  ],
+  "ms-settings:nightlight": [
+    "night light settings",
+    "night light"
+  ],
+  "ms-settings:sound": [
+    "sound settings",
+    "sound",
+    "audio settings"
+  ],
+  "ms-settings:notifications": [
+    "notification settings"
+  ],
+  "ms-settings:powersleep": [
+    "power settings",
+    "power",
+    "sleep settings",
+    "power and sleep"
+  ],
+  "ms-settings:storagesense": [
+    "storage settings",
+    "storage"
+  ],
+  "ms-settings:multitasking": [
+    "multitasking settings",
+    "multitasking"
+  ],
+  "ms-settings:clipboard": [
+    "clipboard settings"
+  ],
+  "ms-settings:remotedesktop": [
+    "remote desktop settings"
+  ],
+  "ms-settings:about": [
+    "about this pc",
+    "about",
+    "system information",
+    "about settings"
+  ],
+  "ms-settings:network": [
+    "network settings",
+    "network",
+    "internet settings"
+  ],
+  "ms-settings:network-wifi": [
+    "wifi settings",
+    "wifi",
+    "wi fi settings",
+    "wi fi"
+  ],
+  "ms-settings:network-ethernet": [
+    "ethernet settings",
+    "ethernet"
+  ],
+  "ms-settings:network-vpn": [
+    "vpn settings",
+    "vpn"
+  ],
+  "ms-settings:network-proxy": [
+    "proxy settings",
+    "proxy"
+  ],
+  "ms-settings:network-mobilehotspot": [
+    "mobile hotspot settings",
+    "mobile hotspot"
+  ],
+  "ms-settings:network-airplanemode": [
+    "airplane mode settings",
+    "airplane mode"
+  ],
+  "ms-settings:personalization": [
+    "personalization settings",
+    "personalization"
+  ],
+  "ms-settings:personalization-background": [
+    "background settings",
+    "background",
+    "wallpaper",
+    "wallpaper settings"
+  ],
+  "ms-settings:colors": [
+    "color settings",
+    "colors",
+    "dark mode settings",
+    "dark mode"
+  ],
+  "ms-settings:themes": [
+    "theme settings",
+    "themes"
+  ],
+  "ms-settings:lockscreen": [
+    "lock screen settings",
+    "lock screen"
+  ],
+  "ms-settings:taskbar": [
+    "taskbar settings"
+  ],
+  "ms-settings:personalization-start": [
+    "start menu settings",
+    "start settings"
+  ],
+  "ms-settings:fonts": [
+    "font settings",
+    "fonts"
+  ],
+  "ms-settings:appsfeatures": [
+    "installed apps",
+    "apps settings",
+    "apps",
+    "uninstall apps",
+    "add or remove programs",
+    "apps and features"
+  ],
+  "ms-settings:defaultapps": [
+    "default apps settings",
+    "default apps",
+    "default browser settings"
+  ],
+  "ms-settings:startupapps": [
+    "startup apps settings",
+    "startup apps"
+  ],
+  "ms-settings:optionalfeatures": [
+    "optional features settings",
+    "optional features"
+  ],
+  "ms-settings:yourinfo": [
+    "account settings",
+    "accounts",
+    "your info"
+  ],
+  "ms-settings:signinoptions": [
+    "sign in options",
+    "sign in settings"
+  ],
+  "ms-settings:emailandaccounts": [
+    "email settings",
+    "email and accounts"
+  ],
+  "ms-settings:dateandtime": [
+    "date and time settings",
+    "date and time",
+    "time settings",
+    "clock settings"
+  ],
+  "ms-settings:regionlanguage": [
+    "language settings",
+    "language",
+    "language and region"
+  ],
+  "ms-settings:speech": [
+    "speech settings"
+  ],
+  "ms-settings:gaming-gamebar": [
+    "game bar settings"
+  ],
+  "ms-settings:easeofaccess": [
+    "accessibility settings",
+    "accessibility"
+  ],
+  "ms-settings:easeofaccess-display": [
+    "text size settings",
+    "text size"
+  ],
+  "ms-settings:privacy": [
+    "privacy settings",
+    "privacy",
+    "privacy and security"
+  ],
+  "ms-settings:privacy-webcam": [
+    "camera settings",
+    "camera privacy settings"
+  ],
+  "ms-settings:privacy-microphone": [
+    "microphone settings",
+    "microphone privacy settings"
+  ],
+  "ms-settings:privacy-location": [
+    "location settings"
+  ],
+  "ms-settings:developers": [
+    "developer settings",
+    "for developers"
+  ],
+  "ms-settings:windowsupdate": [
+    "windows update",
+    "windows update settings",
+    "update settings",
+    "updates"
+  ],
+  "ms-settings:recovery": [
+    "recovery settings",
+    "recovery"
+  ],
+  "ms-settings:troubleshoot": [
+    "troubleshoot settings"
+  ],
+  "ms-settings:activation": [
+    "activation settings"
+  ],
+  "ms-actioncenter:": [
+    "notifications",
+    "notification panel",
+    "notification center",
+    "action center",
+    "calendar flyout"
+  ],
+  "ms-actioncenter:controlcenter/&showFooter=true": [
+    "quick settings",
+    "quick settings panel",
+    "control center"
+  ],
+  "ms-availablenetworks:": [
+    "available networks",
+    "wifi networks",
+    "network list"
+  ],
+  "ms-search:": [
+    "windows search",
+    "search",
+    "start menu search"
+  ],
+  "windowsdefender:": [
+    "windows security",
+    "windows defender",
+    "virus protection"
+  ],
+  "ms-screenclip:": [
+    "screen snip",
+    "snipping overlay"
+  ],
+  "shell:MyComputerFolder": [
+    "this pc",
+    "my computer"
+  ],
+  "shell:RecycleBinFolder": [
+    "recycle bin",
+    "trash"
+  ],
+  "shell:Downloads": [
+    "downloads",
+    "downloads folder"
+  ],
+  "shell:Desktop": [
+    "desktop folder"
+  ],
+  "shell:Personal": [
+    "documents",
+    "documents folder",
+    "my documents"
+  ],
+  "shell:My Pictures": [
+    "pictures",
+    "pictures folder"
+  ],
+  "shell:Startup": [
+    "startup folder"
+  ],
+  "shell:AppsFolder": [
+    "applications folder",
+    "all apps folder"
+  ],
+  "shell:PrintersFolder": [
+    "printers folder"
+  ],
+  "shell:ConnectionsFolder": [
+    "network connections"
+  ]
+}

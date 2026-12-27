@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><title>Ecu Page</title>
+<style>body{margin:0;font:14px sans-serif}*{box-sizing:border-box}.a{position:absolute}label.a{white-space:nowrap}#items{left:530px;top:10px;width:560px;height:330px;overflow:hidden;margin:0;padding:0;list-style:none}#items>*{height:40px}#items input[type=text]{width:250px}#items td{padding:0}.place{left:530px;width:300px;height:56px;border:1px solid;background:skyblue}</style>
+<script>
+// The Chromium window of the random run (wild.mjs), and with ?part=second the second one. The same as Wild.cs, which says what it is for.
+// Orders come in as events of the server, since those arrive in a covered window too, and each is answered with the whole state.
+const ask = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), title = document.title;
+const say = (id, state, error) => fetch('/say', { method: 'POST', body: JSON.stringify({ id, state, error, part: ask.get('part') ?? 'first' }) });
+const listen = (order, state) => { new EventSource(`/orders?part=${ask.get('part') ?? 'first'}`).onmessage = (e) => { const [id, ...o] = JSON.parse(e.data); let error; try { if (o[0] !== 'state') order(...o); } catch (x) { error = x.message; } say(id, state(), error); }; };
+const count = (...names) => Object.fromEntries(names.map((n) => [n, 0]));
+const make = (tag, props = {}, ...inside) => { const { aria = {}, ...rest } = props, e = Object.assign(document.createElement(tag), rest); for (const [k, v] of Object.entries(aria)) e.setAttribute(k, v); e.append(...inside); return e; };
+const list = (names, at, tell) => { const box = make('div', { className: 'a', style: at, tabIndex: 0, aria: { role: 'listbox', 'aria-label': 'Bills' } }); for (const n of names) box.append(make('div', { textContent: n, aria: { role: 'option', 'aria-selected': 'false' }, onclick: (e) => { for (const o of box.children) o.setAttribute('aria-selected', String(o === e.target)); tell(n); } })); return box; };
+const bills = Array.from({ length: 9 }, (_, n) => `Bill ${n + 1}`);
+
+function second() {
+  const clicks = count('Save'); let chosen = ''; const note = make('input', { className: 'a', style: 'left:10px;top:10px;width:300px', aria: { 'aria-label': 'Note' } });
+  document.body.append(note, make('button', { className: 'a', style: 'left:10px;top:50px', textContent: 'Save', onclick: () => { clicks.Save++; } }), list(bills, 'left:10px;top:90px;width:200px', (n) => { chosen = n; }));
+  listen(() => {}, () => ({ Note: note.value, clicks, chosen }));
+}
+
+function first() {
+  const holds = { Name: '', City: 'Oslo', Locked: 'locked', Shown: 'shown', Hand: '', 'Hand next': 'keep one', Late: '', 'Late next': 'keep two', Four: '', 'Four next': 'keep three', Liar: '' };
+  const field = {}, tick = {}, clicks = count('Save', 'Plain', 'Pay'), drops = count('Trash', 'Keep', 'Done'), menu = count('New', 'Copy', 'Erase'), put = (...all) => document.body.append(...all); let at = 10, chosen = '';
+  for (const [n, v] of Object.entries(holds)) { field[n] = make('input', { className: 'a', style: `left:95px;top:${at}px;width:220px`, value: v, disabled: n === 'Locked', readOnly: n === 'Shown', aria: { 'aria-label': n } }); put(make('span', { className: 'a', style: `left:10px;top:${at}px`, textContent: n }), field[n]); at += 32; }
+  const text = make('textarea', { className: 'a', style: `left:10px;top:${at + 6}px;width:305px;height:120px`, value: 'Keep this line.\nAnd this one.', aria: { 'aria-label': 'Document' } }); put(text);
+  field.Hand.onfocus = () => field['Hand next'].focus(); field.Late.onfocus = () => setTimeout(() => field['Late next'].focus(), 60); field.Four.oninput = () => { if (field.Four.value.length === 4) field['Four next'].focus(); }; field.Liar.onfocus = () => text.focus();
+  at = 10; for (const n of ['Bold', 'News', 'Agree']) { tick[n] = make('input', { type: 'checkbox', checked: n === 'News', disabled: n === 'Agree' }); put(make('label', { className: 'a', style: `left:340px;top:${at}px` }, tick[n], n)); at += 30; }
+  for (const n of ['Save', 'Plain', 'Pay']) { put(make('button', { className: 'a', style: `left:340px;top:${at}px;width:100px`, textContent: n, disabled: n === 'Pay', onclick: () => { clicks[n]++; } })); at += 34; }
+  put(list(bills, `left:340px;top:${at + 6}px;width:160px`, (n) => { chosen = n; })); const clock = make('div', { className: 'a', style: `left:340px;top:${at + 200}px`, textContent: 'clock' }); put(clock);
+  // One of two choices, a box whose page listens to the click, and a list that takes several
+  const choices = ['Red', 'Green'].map((n, i) => { const e = make('input', { type: 'radio', name: 'choice', value: n }); put(make('label', { className: 'a', style: `left:${10 + 90 * i}px;top:550px` }, e, n)); return e; }); let heard = 0; const send = make('input', { type: 'checkbox', onclick: () => { heard++; } }); put(make('label', { className: 'a', style: 'left:200px;top:550px' }, send, 'Send'));
+  const colors = make('div', { className: 'a', style: 'left:10px;top:590px;width:160px', tabIndex: 0, aria: { role: 'listbox', 'aria-label': 'Colors', 'aria-multiselectable': 'true' } }); for (const n of ['Rose', 'Teal', 'Plum']) colors.append(make('div', { textContent: n, aria: { role: 'option', 'aria-selected': 'false' }, onclick: (e) => e.target.setAttribute('aria-selected', String(e.target.getAttribute('aria-selected') !== 'true')) })); put(colors);
+  const more = () => ({ choice: choices.find((e) => e.checked)?.value ?? '', send: send.checked, heard, colors: [...colors.children].filter((e) => e.getAttribute('aria-selected') === 'true').map((e) => e.textContent).sort().join(' '), phone: '' });
+  // Eight rows that show whichever part of all the rows is scrolled to. Their elements stay and get other contents.
+  const seed = Number(ask.get('seed') ?? 1), shape = ['li', 'tr', 'div'][seed % 3], SHOWN = 8; let rows = Array.from({ length: 40 }, (_, i) => ({ key: `K${i + 1}`, text: `Item ${(i + 1) % 7 ? i + 1 : i}`, tick: ((i + 1) * 31 + seed) % 5 === 0 })), from = 0, box, slots;
+  const bind = () => { from = Math.max(0, Math.min(from, rows.length - SHOWN)); slots.forEach((s, n) => { const row = rows[from + n]; s.line.hidden = !row; if (row) { if (s.words.value !== row.text) s.words.value = row.text; s.box.checked = row.tick; } }); };
+  const build = () => {
+    box?.remove(); slots = []; box = make({ li: 'ul', tr: 'table', div: 'div' }[shape], { id: 'items', className: 'a', aria: { 'aria-label': 'Items' }, onwheel: (e) => { from += Math.sign(e.deltaY) * 3; bind(); } });
+    for (let n = 0; n < SHOWN; n++) {
+      const words = make('input', { type: 'text', oninput: () => { rows[from + n].text = words.value; }, aria: { 'aria-label': 'Text' } }), one = make('input', { type: 'checkbox', onchange: () => { rows[from + n].tick = one.checked; }, aria: { 'aria-label': 'Tick' } }), del = make('button', { textContent: 'Delete', onclick: () => { rows.splice(from + n, 1); bind(); } });
+      const line = make(shape); if (shape === 'tr') line.append(...[words, one, del].map((e) => make('td', {}, e))); else line.append(words, one, del); box.append(line); slots.push({ line, words, box: one });
+    }
+    put(box); bind();
+  }; build();
+  let moves = true; const places = ['Trash', 'Keep', 'Done'].map((n, i) => make('div', { className: 'a place', style: `top:${460 + 62 * i}px`, textContent: n, ondragover: (e) => e.preventDefault(), ondrop: (e) => { e.preventDefault(); drops[n]++; }, aria: { role: 'group', 'aria-label': n } })), lay = (down) => places.forEach((p, i) => { p.style.top = `${460 + 62 * i + down}px`; });
+  put(make('div', { className: 'a', style: 'left:530px;top:390px;width:160px;height:44px;background:gold', textContent: 'Card', draggable: true, ondragstart: (e) => { e.dataTransfer.setData('text/plain', 'card'); if (moves) setTimeout(() => lay(62)); }, ondragend: () => lay(0), aria: { role: 'group', 'aria-label': 'Card' } }), ...places);
+  // What the page sees of a drag, for whoever looks into one that went wrong
+  let drags = []; const sights = []; document.addEventListener('visibilitychange', () => { const one = { at: Date.now(), what: `became ${document.visibilityState}`, times: 1 }; sights.push(one); drags.push(one); }); for (const kind of ['mousedown', 'mouseup', 'dragstart', 'dragenter', 'dragover', 'dragleave', 'drop', 'dragend']) document.addEventListener(kind, (e) => { const what = `${kind} ${e.target.getAttribute?.('aria-label') || e.target.id || e.target.nodeName} ${e.clientX},${e.clientY}${kind === 'dragend' ? ` ${e.dataTransfer.dropEffect}` : ''}`; if (kind === 'mousedown') { const t = Date.now(); drags = [...sights.filter((one) => t - one.at < 4000), { at: t, what: `is ${document.visibilityState}`, times: 1 }]; let n = 0; const tick = () => { drags.push({ at: Date.now(), what: 'drew a frame', times: 1 }); if (++n < 3) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } if (kind === 'dragover' && drags.at(-1)?.what === what) drags.at(-1).times++; else if (drags.length < 60) drags.push({ at: Date.now(), what, times: 1 }); }, true);
+  let titleRuns = false, timer; const tock = () => { const now = new Date().toISOString().slice(11, 21); clock.textContent = `clock ${now}`; document.title = titleRuns ? `${title} ${now}` : title; };
+  const orders = {
+    sort: () => { rows.sort((a, b) => (a.text < b.text ? 1 : a.text > b.text ? -1 : 0)); bind(); }, shuffle: (n) => { let s = Number(n); const next = () => (s = (s * 16807) % 2147483647); rows = rows.map((r) => [next(), r]).sort((a, b) => a[0] - b[0]).map(([, r]) => r); bind(); },
+    insert: (i, key, words) => { rows.splice(Number(i), 0, { key, text: words, tick: false }); bind(); }, remove: (key) => { rows = rows.filter((r) => r.key !== key); bind(); }, scroll: (n) => { from = Number(n); bind(); }, renew: build,
+    focus: (n) => (n === '' ? document.activeElement?.blur() : (n === 'Document' ? text : field[n]).focus()), title: (on) => { titleRuns = on === 'on'; tock(); }, clock: (on) => { clearInterval(timer); if (on === 'on') timer = setInterval(tock, 200); }, bar: (on) => { moves = on === 'on'; },
+  };
+  const focus = () => { const e = document.activeElement; return !e || e === document.body ? '' : e.getAttribute('aria-label') ?? e.textContent; };
+  listen((name, ...more) => orders[name](...more), () => ({ fields: { ...Object.fromEntries(Object.entries(field).map(([n, e]) => [n, e.value])), Document: text.value }, ticks: Object.fromEntries(Object.entries(tick).map(([n, e]) => [n, e.checked])), more: more(), rows, chosen, clicks, drops, menu, drags, focus: focus(), caret: document.activeElement?.selectionStart == null ? null : [document.activeElement.selectionStart, document.activeElement.selectionEnd - document.activeElement.selectionStart] }));
+}
+addEventListener('load', () => (ask.get('part') === 'second' ? second() : first()));
+</script>

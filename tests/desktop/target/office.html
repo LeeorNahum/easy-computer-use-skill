@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>TITLE</title><style>body{font:14px sans-serif;margin:6px}ul{margin:2px}</style>
+<ul id=alarms></ul>
+<form id=form><input id=search aria-label="Search"><button>Go</button></form>
+<input id=city aria-label="City"> <button id=save>Save</button> <input id=chat aria-label="Chat">
+<input id=code type=number aria-label="Security code"> <span id=echo></span>
+<input id=due type=date aria-label="Due"> <input id=count type=number aria-label="Copies"> <button id=pay>Pay now</button>
+<select id=tone aria-label="Tone"><option>Low<option>High</select>
+<div style="position:relative;width:320px;height:44px"><input id=under aria-label="Under" style="width:300px;height:36px"><div style="position:absolute;inset:0;background:#fdd;text-align:center"><button id=erase style="width:120px;height:40px">Erase all</button></div></div>
+<div role=listbox aria-label="Files" id=files><div role=option tabindex=-1 aria-selected=true>Alpha</div><div role=option tabindex=-1 aria-selected=false>Beta</div></div>
+<div id=note contenteditable role=textbox aria-label="Note" style="border:1px solid;width:300px;height:24px;text-align:center">see <a href="#x" id=link>this long link in the middle</a> ok</div>
+<script>
+const put=(got,detail='')=>fetch('/log',{method:'POST',body:JSON.stringify({ at: performance.timeOrigin + performance.now(), got,detail:String(detail)}),keepalive:true});const $=i=>document.getElementById(i);
+let alarms=['7:00 AM','8:00 AM','9:00 AM'];const draw=()=>{const ul=$('alarms');while(ul.children.length>alarms.length)ul.lastChild.remove();alarms.forEach((a,i)=>{let li=ul.children[i];if(!li){li=document.createElement('li');li.innerHTML='<span></span> <button>Delete</button>';li.lastChild.onclick=()=>{put('deleted',alarms[i]);alarms.splice(i,1);draw()};ul.append(li)}li.firstChild.textContent=a})};draw();
+$('form').onsubmit=e=>{e.preventDefault();put('submitted',$('search').value)};
+let city='old';$('city').onchange=e=>{city=e.target.value};$('save').onclick=()=>put('saved city',city);
+$('code').oninput=e=>{$('echo').textContent='code '+e.target.value;put('code','typed')};$('due').onchange=e=>put('due',e.target.value);$('count').oninput=e=>put('count input',e.target.value);$('count').onchange=e=>put('count change',e.target.value);
+$('pay').onclick=()=>put('paid');$('tone').onchange=e=>put('tone',e.target.value);$('erase').onclick=()=>put('erased');$('under').oninput=e=>put('under',e.target.value);
+$('files').onclick=e=>{for(const o of $('files').children)o.setAttribute('aria-selected',o===e.target);put('selected',e.target.textContent)};$('files').onkeydown=e=>{if(e.key==='Delete')put('delete',$('files').querySelector('[aria-selected=true]').textContent+' with the focus on '+document.activeElement.textContent)};
+$('link').onclick=()=>put('link clicked');$('note').oninput=()=>put('note',$('note').textContent);
+const anew=e=>{const c=e.target.cloneNode();c.value=e.target.value;c.oninput=anew;put('chat',c.value);e.target.replaceWith(c)};$('chat').oninput=anew;
+addEventListener('keydown',e=>{if(e.target===document.body)put('page key',e.key)});
+</script>

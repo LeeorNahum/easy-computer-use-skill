@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>TITLE</title><style>body{font:14px sans-serif;margin:0}body>*{position:absolute;box-sizing:border-box}ul{margin:0;padding:0;overflow:auto;list-style:none}</style>
+<p id=clock style="left:420px;top:0"></p>
+<button id=Under style="left:20px;top:14px;width:130px;height:26px">Under</button><button id=Over style="left:10px;top:10px;width:150px;height:34px">Over</button><button id=Plain style="left:180px;top:10px;width:90px;height:30px">Plain</button><button id=Off disabled style="left:280px;top:10px;width:90px;height:30px">Off</button>
+<button id=Ask style="left:180px;top:50px;width:90px;height:30px">Ask</button><label style="left:280px;top:55px"><input type=checkbox id=Tick>Tick</label>
+<form id=form style="left:10px;top:60px"><input id=Note aria-label="Note" value="kept" style="width:150px"></form><input id=Next aria-label="Next" style="left:10px;top:90px;width:150px"><input id=Fixed aria-label="Fixed" readonly value="as it was" style="left:10px;top:120px;width:150px">
+<ul id=Bills aria-label="Bills" style="left:10px;top:160px;width:200px;height:200px"></ul><button id=Pay style="left:230px;top:160px;width:90px;height:30px">Pay</button>
+<div id=Card draggable=true role=button aria-label="Card" style="left:230px;top:210px;width:90px;height:40px;background:gold">Card</div><div id=Box role=button aria-label="Box" style="left:340px;top:210px;width:120px;height:60px;background:skyblue">Box</div>
+<script>
+const put=(got,detail='')=>fetch('/log',{method:'POST',body:JSON.stringify({ at: performance.timeOrigin + performance.now(), got,detail:String(detail)}),keepalive:true}),$=i=>document.getElementById(i);
+setInterval(()=>{$('clock').textContent=new Date().toISOString().slice(11,21)},200);
+for(const n of ['Under','Over','Plain','Off']){$(n).onclick=()=>put('click',n);$(n).onmousedown=()=>put('mouse',n)}
+$('Ask').onclick=()=>{put('ask');alert('Really?');put('dialog','OK')};$('Tick').onchange=e=>put('tick',e.target.checked);$('form').onsubmit=e=>{e.preventDefault();put('submitted',$('Note').value)};
+for(const n of ['Note','Next','Fixed'])$(n).oninput=e=>put(n,e.target.value);
+let rows=Array.from({length:60},(_,i)=>`Invoice ${i+1}`);const show=()=>{const ul=$('Bills');while(ul.children.length>rows.length)ul.lastChild.remove();rows.forEach((r,i)=>{let li=ul.children[i];if(!li){li=document.createElement('li');li.innerHTML='<span></span> <button>Delete</button>';li.lastChild.onclick=()=>{put('deleted',rows[i]);rows.splice(i,1);show()};ul.append(li)}li.firstChild.textContent=r})};show();
+$('Pay').onclick=e=>{put('paid','once');e.target.remove()};$('Card').onmousedown=()=>put('mouse','Card');$('Card').ondragend=e=>put('dragged',e.dataTransfer.dropEffect);$('Box').ondragover=e=>e.preventDefault();$('Box').ondrop=e=>{e.preventDefault();put('dropped','Box')};
+// Fields that hand the keyboard on, and two rows that differ only in what a field holds
+let top0=275;for(const n of ['Hand','Late','Four']){for(const own of [n,`${n} next`]){document.body.insertAdjacentHTML('beforeend',`<input id="${own}" aria-label="${own}" style="left:${own===n?230:340}px;top:${top0}px;width:100px;height:24px">`);$(own).value=own===n?'':'precious';$(own).oninput=e=>{put(own,e.target.value);if(own==='Four'&&e.target.value.length===4)$('Four next').focus()}}top0+=25}
+$('Hand').onfocus=()=>$('Hand next').focus();$('Late').onfocus=()=>setTimeout(()=>$('Late next').focus(),60);
+const keys=[230,370].map((x,i)=>{document.body.insertAdjacentHTML('beforeend',`<input aria-label="Key" id=Key${i} style="left:${x}px;top:352px;width:75px;height:24px"><button id=Go${i} style="left:${x+78}px;top:351px;width:56px;height:26px;padding:0">Let go</button>`);const k=$(`Key${i}`);k.value=i?'KEY_TWO':'KEY_ONE';$(`Go${i}`).onclick=()=>put('let go',k.value);return k});
+document.body.insertAdjacentHTML('beforeend','<button id=Swap style="left:508px;top:351px;width:48px;height:26px;padding:0">Swap</button>');$('Swap').onclick=()=>{[keys[0].value,keys[1].value]=[keys[1].value,keys[0].value]};
+addEventListener('keydown',e=>put('key',e.key));
+</script>

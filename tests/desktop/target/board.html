@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>TITLE</title><style>body{font:14px sans-serif;margin:0}.c{position:absolute;top:40px;width:160px;height:300px;background:#eee}.k{margin:8px;padding:10px;background:gold}</style>
+<p id=clock style="position:absolute;left:10px;top:0;margin:4px"></p><div class=c id=Todo role=group aria-label="Todo" style="left:10px"></div><div class=c id=Doing role=group aria-label="Doing" style="left:190px"></div><div class=c id=Closed role=group aria-label="Closed" style="left:370px"></div>
+<script>
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toISOString().slice(11,21)},200);
+const put=(got,detail)=>fetch('/log',{method:'POST',body:JSON.stringify({at:Date.now(),got,detail}),keepalive:true});let held;
+for(const n of ['Write','Check','Send']){const k=document.createElement('div');k.className='k';k.draggable=true;k.textContent=n;k.setAttribute('role','button');k.setAttribute('aria-label',n);k.ondragstart=e=>{held=k;e.dataTransfer.setData('text/plain',n)};document.getElementById('Todo').append(k)}
+for(const n of ['Todo','Doing','Closed']){const c=document.getElementById(n);c.ondragover=e=>{if(n!=='Closed')e.preventDefault()};c.ondrop=e=>{e.preventDefault();c.append(held);put('dropped',`${held.textContent} on ${n}`)}}
+</script>

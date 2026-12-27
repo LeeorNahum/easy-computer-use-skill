@@ -1,0 +1,313 @@
+{
+  "errors": {
+    "HELPER_UNAVAILABLE": {
+      "message": "The desktop helper is unavailable.",
+      "hint": "Try it again shortly. If it goes on, status gives the reason."
+    },
+    "SERVER_UNAVAILABLE": {
+      "message": "The shared server did not start or respond.",
+      "hint": "Try once more in a minute. server.log in %LOCALAPPDATA%\\easy-computer-use gives the reason, and running the install again repairs it."
+    },
+    "SERVER_RESTARTED": {
+      "message": "The server restarted during the call. The action may have run.",
+      "hint": "Look at the window before repeating the action."
+    },
+    "SERVER_PAUSED": {
+      "message": "The server paused new calls while Easy Computer Use is installed, updated or removed, so this call did not run.",
+      "hint": "Try it again in a minute."
+    },
+    "TIMEOUT": {
+      "message": "The call timed out. An action in it may have run.",
+      "hint": "Look at the window before repeating the action."
+    },
+    "EXPIRED": {
+      "message": "The call ran out of time.",
+      "hint": "Nothing was started for this step. Look at the window, then try again."
+    },
+    "WINDOW_NOT_FOUND": {
+      "message": "No window has that id.",
+      "hint": "Use list_windows for the open windows."
+    },
+    "WINDOW_GONE": {
+      "message": "That window has closed.",
+      "hint": "Use list_windows for the open windows."
+    },
+    "WINDOW_BUSY": {
+      "message": "Another agent is working in that window.",
+      "hint": "Try it again in a moment."
+    },
+    "UNKNOWN_TOOL": {
+      "message": "There is no such tool.",
+      "hint": "Nothing was done."
+    },
+    "INVALID_ARGUMENT": {
+      "message": "The tool arguments are invalid.",
+      "hint": "Check the field names and types against the tool description."
+    },
+    "UNSUPPORTED": {
+      "message": "This operation is unavailable.",
+      "hint": "The tool descriptions list what each one can do."
+    },
+    "INTERNAL": {
+      "message": "The desktop tool failed unexpectedly.",
+      "hint": "Check status and the outcome of the action before retrying."
+    },
+    "SCREEN_LOCKED": {
+      "message": "The screen is locked.",
+      "hint": "Nothing on the desktop can be seen or worked until it is unlocked."
+    },
+    "REF_NOT_FOUND": {
+      "message": "That reference is not known.",
+      "hint": "Use read_window or find for the references there are now."
+    },
+    "ELEMENT_NOT_FOUND": {
+      "message": "No control goes by those words, so nothing was done.",
+      "hint": "Use the ref or the whole name of the one you mean. read_window shows them all."
+    },
+    "SEVERAL_FOUND": {
+      "message": "Those words fit more than one control, so nothing was done.",
+      "hint": "Use the ref of the one you mean."
+    },
+    "ELEMENT_STALE": {
+      "message": "That control is not there any more, so nothing was done.",
+      "hint": "Use read_window or find for a new reference."
+    },
+    "ELEMENT_DISABLED": {
+      "message": "That control is disabled, so nothing was done.",
+      "hint": "See with read_window what the window still needs, or use wait_for with this ref and state enabled."
+    },
+    "OPTION_NOT_FOUND": {
+      "message": "There is no such option, so nothing was chosen.",
+      "hint": "Use one of the options word for word."
+    },
+    "NOT_IN_VIEW": {
+      "message": "That control has no place on the screen now, so nothing was done.",
+      "hint": "Use scroll with its ref, or open the part it is in."
+    },
+    "APP_NOT_RESPONDING": {
+      "message": "The app does not respond.",
+      "hint": "Try again in a moment. Other windows go on working."
+    },
+    "NO_WAY": {
+      "message": "The control offers no way to do that.",
+      "hint": "Use read_window for the controls around it, or set real: true for the real mouse and keyboard."
+    },
+    "NO_PICTURE": {
+      "message": "No picture could be taken.",
+      "hint": "Try it again in a moment, or read the window with read_window."
+    },
+    "WINDOW_MOVED": {
+      "message": "The window is not where the screenshot showed it, so nothing was clicked.",
+      "hint": "Take a new screenshot and use a point from that."
+    },
+    "READ_NOT_FOUND": {
+      "message": "That read cannot go on.",
+      "hint": "Read the window again."
+    },
+    "WATCH_NOT_FOUND": {
+      "message": "That wait has ended.",
+      "hint": "Look at the window, then start a new wait."
+    },
+    "USER_BUSY": {
+      "message": "Someone is using the mouse or the keyboard.",
+      "hint": "Try it again in a moment."
+    },
+    "NO_FRONT": {
+      "message": "The window did not come to the front.",
+      "hint": "Try it again in a moment."
+    },
+    "DESKTOP_BUSY": {
+      "message": "Another agent held the mouse and keyboard the whole time.",
+      "hint": "Try it again in a moment."
+    },
+    "INPUT_REFUSED": {
+      "message": "Windows refused the input.",
+      "hint": "Look at the window before repeating the action."
+    },
+    "NO_SCREENSHOT": {
+      "message": "A point needs a screenshot first.",
+      "hint": "Take one with screenshot, then name a point in it."
+    },
+    "APP_NOT_FOUND": {
+      "message": "Nothing on this PC goes by that name.",
+      "hint": "Use the name from the Start menu, or the full path of the program or file."
+    },
+    "SEVERAL_APPS": {
+      "message": "More than one app fits that name.",
+      "hint": "Use the full name of the one you mean."
+    },
+    "NOT_STARTED": {
+      "message": "Windows did not start it.",
+      "hint": "Check the name, the arguments and the folder."
+    },
+    "BAD_PATH": {
+      "message": "That path does not work.",
+      "hint": "Use a full path that exists."
+    },
+    "FILE_EXISTS": {
+      "message": "A file is there already, so nothing was saved.",
+      "hint": "Set replace: true to replace it, or use another name."
+    },
+    "NO_DIALOG": {
+      "message": "No file dialog is open there.",
+      "hint": "Click what opens it first. The result of that click names the window of the dialog."
+    },
+    "DIALOG_OPEN": {
+      "message": "The dialog is still open.",
+      "hint": "Look at it with read_window."
+    },
+    "BOX_OVER_DIALOG": {
+      "message": "A message lies over the dialog.",
+      "hint": "Read it with read_window and answer it with click, then call file_dialog again if the dialog is still there."
+    },
+    "NOT_SET": {
+      "message": "The dialog did not take the path.",
+      "hint": "Look at it with read_window, then try again."
+    },
+    "NOT_VISIBLE": {
+      "message": "The app does not show what is in its window now.",
+      "hint": "Restore the window with manage_window if it is minimized. Otherwise try again in a moment."
+    },
+    "CLIPBOARD_BUSY": {
+      "message": "Another program holds the clipboard.",
+      "hint": "Try it again in a moment."
+    },
+    "ELEMENT_COVERED": {
+      "message": "Something else lies over the middle of that control and would get the click, so nothing was done.",
+      "hint": "Close or use what lies on top first, or click a free place of the control by a point of a screenshot."
+    },
+    "COVERED": {
+      "message": "Another window lies over that point, so nothing was pressed there.",
+      "hint": "Move that window with manage_window, or use another control."
+    },
+    "READ_INCOMPLETE": {
+      "message": "The window could not be read whole, so another control may go by those words too. Nothing was done.",
+      "hint": "Use the ref if it is the one you mean."
+    },
+    "WINDOW_BLOCKED": {
+      "message": "A dialog lies over that window and waits for an answer, so nothing was done.",
+      "hint": "Work in the dialog first."
+    },
+    "NO_FOCUS": {
+      "message": "That control does not take the focus, so nothing was sent.",
+      "hint": "If the window is behind others, bring it forward with manage_window and action front, and try once more. Do not send the text without a ref instead, since it would go wherever the keyboard is."
+    }
+  },
+  "phrases": {
+    "prompt.window": "Windows asks for a password or permission in window {window} \"{title}\". Read it with read_window. If your task does not need it, click its Cancel button.",
+    "prompt.above": "Windows asks for a password or permission in window {window} \"{title}\". No tool can answer it. Tell the person at the computer what is waiting, and go on with what does not need it.",
+    "prompt.apart": "Windows asks for permission on a screen of its own that no tool can see or answer. Nothing else on the desktop works until it is closed. Tell the person at the computer what is waiting.",
+    "read.value": "value {value}",
+    "read.empty": "empty",
+    "read.nameless": "{kind} with no name, by {near}",
+    "read.image": "[image {name}]",
+    "read.rows": "{count} rows",
+    "read.more_rows": "and {count} more rows. Read this list by its reference for all of them.",
+    "error.unknown_tool": "{tool} is not one of {tools}. A session that began before an update can hold an older list. From the shell, {call} reaches the tools there are now.",
+    "error.not_started": "The desktop tool's server could not be started: {error}.",
+    "read.cut": "{count} more lines. Go on with read_window and more: {more}.",
+    "read.nothing": "The window shows no text or controls. Look at it with screenshot.",
+    "read.incomplete_count": "The window holds more than was read. Read one part of it by its reference.",
+    "read.incomplete_time": "The app was slow, so some of the window is missing here. Read again, or one part by its reference.",
+    "read.incomplete_failed": "The app did not give all of the window. Read again if something is missing.",
+    "find.none": "Nothing in this window fits {query}.",
+    "find.more": "and {count} more. Use more words to narrow it down.",
+    "act.done": "Done.",
+    "act.already": "It was like that already.",
+    "act.unsure": "Unsure whether it worked. {why} Look at the window before doing it again.",
+    "act.not_shown": "Sent once, and the control does not show it yet. Look at it before doing it again.",
+    "act.not_as_asked": "It does not hold what was asked.",
+    "act.arriving": "Only {there} of {of} characters stand there so far. The rest may still be coming, so look again before you go on, and do not type it again.",
+    "act.nothing": "Done once. Nothing around it looks different.",
+    "act.cut": "Done once. There was no time to see everything around it, so a change can be missing.",
+    "act.picture_changed": "Done once, and the window looks different now. Take a screenshot to see it.",
+    "act.picture_changing": "Done once. The window looks different and was still changing after two seconds, so take a screenshot in a moment.",
+    "act.picture_same": "Sent once, and the window looks the same as before. Take a screenshot before doing it again.",
+    "act.now": "{control} is now {state}.",
+    "act.reads": "{control} now reads {name}.",
+    "act.chose": "Chose {name}.",
+    "act.gone": "{control} is gone.",
+    "act.opened": "Opened window {window} {title}.",
+    "act.also_new": "Also new in this app, and maybe not from this: window {window} {title}.",
+    "act.left_open": "The window was minimized before and stays open now, since its dialog would disappear with it.",
+    "act.closed_again": "It opened a list or a small window, which closed again when {window} went back behind the others. To use it, call manage_window with action front for {window}, do this once more, and then choose in the new window.",
+    "act.closed": "The window closed.",
+    "act.menu_closed": "The menu closed.",
+    "act.changed": "Changed: {items}.",
+    "act.new": "New: {items}.",
+    "act.went": "Gone: {items}.",
+    "act.fields_done": "Set before this one: {items}.",
+    "act.field_unsure": "Before this one, it is unsure whether {item} was set. {why} Look at what it holds before you fill it again.",
+    "act.field_arriving": "Before this one, {item} was filled, and only {there} of {of} characters stand there so far. The rest may still be coming, so look again before you go on.",
+    "act.field_not_as_asked": "Before this one, {item} was filled, and it does not hold what was asked.",
+    "act.fields_left": "Not started: {count}.",
+    "wait.met": "It happened after {seconds} s.",
+    "wait.closed": "The window closed after {seconds} s.",
+    "wait.not_yet": "Not yet, after {seconds} s. Go on with wait_for and watch: {watch}.",
+    "steps.stopped": "Stopped after step {nth}. Not started: {left}.",
+    "steps.out_of_time": "The call ran out of time. Not started: {left}. Send those in another call.",
+    "act.kept_front": "The app came to the front.",
+    "read.makes_rows": "only the rows near its place, scroll for others",
+    "act.not_seen": "Sent once. What it did could not be seen, so look at the window.",
+    "act.scrolled": "{control} is at {percent}% of its height.",
+    "act.secret": "Done once. What this field holds is kept out of results, so it was not read back.",
+    "list.computer": "{computer}, {count} windows, the front one first.",
+    "list.display": "Display {number}: {place}{main}, enlarged to {scale}%",
+    "list.main": ", main",
+    "list.locked": "The screen is locked. Nothing can be read or worked until it is unlocked.",
+    "list.over": "over {window}",
+    "list.on_display": "display {number}",
+    "list.by_you": "opened by you",
+    "list.by_other": "opened by another agent in {harness}",
+    "list.by_gone": "left open by an agent in {harness} that is gone",
+    "open.opened": "Opened.",
+    "open.already": "It was open already.",
+    "open.unsure": "It started, and this is the window that fits best. Check that it is the right one.",
+    "open.no_window": "{app} started, and no window of it showed in time. Look for it with list_windows in a moment.",
+    "manage.front": "It is in front now, and stays there.",
+    "manage.not_front": "Windows did not bring it to the front.",
+    "manage.closed": "Closed.",
+    "manage.asks": "It did not close. It opened window {window} {title}, which waits for an answer.",
+    "manage.still_open": "It is still open. Look at it with read_window.",
+    "manage.now": "It is now at {place}{state}.",
+    "manage.minimized": "It is minimized now.",
+    "shot.size": "{width} by {height} pixels.",
+    "shot.blank": "The picture is one plain color. The app may not have drawn its window.",
+    "shot.saved": "Saved as {path}.",
+    "dialog.cancelled": "Cancelled. The dialog closed.",
+    "dialog.answered": "The dialog closed.",
+    "dialog.file": "{path} is there, {bytes} bytes.",
+    "dialog.there": "{path} is there.",
+    "dialog.missing": "{path} is not there yet. The app may still be writing it.",
+    "clipboard.empty": "The clipboard is empty.",
+    "clipboard.other": "The clipboard holds something that is neither text, files nor a picture.",
+    "clipboard.text": "Text:\n{text}",
+    "clipboard.files": "Files:\n{files}",
+    "clipboard.picture": "A picture of {width} by {height} pixels.",
+    "clipboard.set": "The clipboard is set.",
+    "clipboard.cleared": "The clipboard is cleared.",
+    "status.fine": "Easy Computer Use {version} is running. {agents} agents are connected.",
+    "status.locked": "The screen is locked, so nothing on the desktop can be seen or worked until it is unlocked.",
+    "status.helper": "Helper for {for}: {state}.",
+    "wait.open": "It is open, seen after {seconds} s.",
+    "act.new_text": "New in {in}:\n{text}",
+    "act.over": "Window {window} {title} lies over it and waits for an answer. Until that is closed, this window takes nothing.",
+    "read.undrawn": "Chrome does not draw the page of this window while it is covered, so the page may be missing here or out of date. Call manage_window with action front, then read it again.",
+    "find.more_rows": "A list in this window holds more rows than it shows now, and only those near its place could be searched. Use scroll in the list, then find again.",
+    "read.only_frame": "Only the frame of this window can be read now, and its content is missing here. When it is minimized, call manage_window with action restore. Otherwise read it again in a moment.",
+    "act.gone_around": "That part of the window is gone.",
+    "act.holds": "It holds {items}.",
+    "act.once": "Done once.",
+    "act.copied": "The app put it on the clipboard.",
+    "act.also": "Also seen in the window:",
+    "act.nearby": "Seen elsewhere in the window, maybe for another reason:",
+    "act.afterward": "Seen in the window afterward:",
+    "act.titled": "The window is now called {title}.",
+    "act.shown": "It showed {items}, in window {window}.",
+    "act.shown_empty": "It showed window {window}, which says nothing that can be read. Look at it with screenshot.",
+    "act.pointing": "The pointer stays there, with the window in front, for {seconds} seconds or until your next action in it.",
+    "act.no_sign": "Sent once, and nothing shows whether it arrived. Look at the window before sending it again.",
+    "act.no_drop": "Dragged once, and nothing shows whether it was dropped. Look at the window before doing it again.",
+    "act.no_sign_changed": "Sent once. The window looks different now, but nothing shows that this arrived. Take a screenshot before sending it again."
+  }
+}

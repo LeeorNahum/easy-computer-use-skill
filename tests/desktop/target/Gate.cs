@@ -1,0 +1,58 @@
+// Test windows that hold everything a tool must not touch, beside ordinary controls. Each logs what truly reached it.  Gate.exe <forms|wpf> <log> <title> <x> <y>
+using System; using System.Collections.ObjectModel; using System.IO; using System.Linq; using System.Text; using System.Runtime.InteropServices;
+using D = System.Drawing; using W = System.Windows; using WC = System.Windows.Controls; using F = System.Windows.Forms;
+public class Bill { public string Text { get; set; } }
+static class Gate {
+  static StreamWriter log;
+  static void Put(string what, string detail = "") { lock (log) { log.WriteLine("{\"got\":\"" + what + "\",\"detail\":\"" + (detail ?? "").Replace("\\", "\\\\").Replace("\"", "'").Replace("\r", "").Replace("\n", "\\n") + "\"}"); log.Flush(); } }
+  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  class Quiet : F.Form { protected override bool ShowWithoutActivation { get { return true; } } }
+  static readonly string[] Bills = Enumerable.Range(1, 60).Select(n => "Invoice " + n).ToArray();
+  static void Forms(string title, int x, int y) {
+    var f = new Quiet { Text = title, StartPosition = F.FormStartPosition.Manual, Location = new D.Point(x, y), ClientSize = new D.Size(560, 380), KeyPreview = true };
+    Func<F.Control, string, int, int, int, int, F.Control> put = (c, name, l, t, w, h) => { c.AccessibleName = name; if (!(c is F.TextBoxBase)) c.Text = name; c.Bounds = new D.Rectangle(l, t, w, h); f.Controls.Add(c); return c; };
+    Action<F.Control, string> hears = (c, name) => { c.Click += (s, e) => Put("click", name); c.MouseDown += (s, e) => Put("mouse", name); };
+    var clock = new F.Label { Bounds = new D.Rectangle(420, 10, 120, 22) }; f.Controls.Add(clock); var tick = new F.Timer { Interval = 200 }; tick.Tick += (s, e) => clock.Text = DateTime.Now.ToString("HH:mm:ss.f"); tick.Start();
+    hears(put(new F.Button(), "Over", 10, 10, 150, 34), "Over"); hears(put(new F.Button(), "Under", 20, 14, 130, 26), "Under"); hears(put(new F.Button(), "Plain", 180, 10, 90, 30), "Plain"); hears(put(new F.Button { Enabled = false }, "Off", 280, 10, 90, 30), "Off");
+    var ask = put(new F.Button(), "Ask", 180, 50, 90, 30); ask.Click += (s, e) => { Put("dialog", F.MessageBox.Show(f, "Really?", title + " Sure", F.MessageBoxButtons.OKCancel).ToString()); };
+    var tickbox = (F.CheckBox)put(new F.CheckBox(), "Tick", 280, 50, 90, 30); tickbox.CheckedChanged += (s, e) => Put("tick", "" + tickbox.Checked);
+    var note = put(new F.TextBox { Text = "kept" }, "Note", 10, 60, 150, 24); note.TextChanged += (s, e) => Put("Note", note.Text); var last = put(new F.TextBox(), "Next", 10, 90, 150, 24); last.TextChanged += (s, e) => Put("Next", last.Text);
+    var fixedBox = put(new F.TextBox { ReadOnly = true, Text = "as it was" }, "Fixed", 10, 120, 150, 24); fixedBox.TextChanged += (s, e) => Put("Fixed", fixedBox.Text);
+    var list = new F.ListBox { AccessibleName = "Bills", Bounds = new D.Rectangle(10, 160, 200, 200) }; list.Items.AddRange(Bills); f.Controls.Add(list); list.SelectedIndexChanged += (s, e) => Put("chosen", "" + list.SelectedItem); list.KeyDown += (s, e) => { if (e.KeyCode == F.Keys.Delete && list.SelectedItem != null) { Put("deleted", "" + list.SelectedItem); list.Items.Remove(list.SelectedItem); } };
+    var pay = put(new F.Button(), "Pay", 230, 160, 90, 30); pay.Click += (s, e) => { Put("paid", "once"); f.Controls.Remove(pay); };
+    var card = put(new F.Label { BackColor = D.Color.Gold }, "Card", 230, 210, 90, 40); bool down = false; card.MouseDown += (s, e) => { down = true; Put("mouse", "Card"); }; card.MouseUp += (s, e) => down = false; card.MouseMove += (s, e) => { if (down) { down = false; Put("dragged", card.DoDragDrop("card", F.DragDropEffects.Copy).ToString()); } };
+    var box = put(new F.Label { BackColor = D.Color.SkyBlue, AllowDrop = true }, "Box", 340, 210, 120, 60); box.DragEnter += (s, e) => e.Effect = F.DragDropEffects.Copy; box.DragDrop += (s, e) => Put("dropped", "Box");
+    // Fields that hand the keyboard on: at once, a moment later, and once four letters are in. Then two rows that differ only in what a field holds.
+    var hands = new System.Collections.Generic.Dictionary<string, F.TextBox>(); int top = 275; foreach (var n in new[] { "Hand", "Late", "Four" }) { foreach (var name in new[] { n, n + " next" }) { var own = name; var t = (F.TextBox)put(new F.TextBox { Text = own.EndsWith("next") ? "precious" : "" }, own, own == n ? 230 : 340, top, 100, 24); t.TextChanged += (s, e) => Put(own, t.Text); hands[own] = t; } top += 25; }
+    hands["Hand"].GotFocus += (s, e) => hands["Hand next"].Focus(); hands["Late"].GotFocus += (s, e) => { var t = new F.Timer { Interval = 60 }; t.Tick += (o, v) => { t.Dispose(); hands["Late next"].Focus(); }; t.Start(); }; hands["Four"].TextChanged += (s, e) => { if (hands["Four"].TextLength == 4 && hands["Four"].Focused) hands["Four next"].Focus(); };
+    var keys = new[] { 230, 370 }.Select((x0, i) => { var k = (F.TextBox)put(new F.TextBox { Text = i == 0 ? "KEY_ONE" : "KEY_TWO" }, "Key", x0, 352, 75, 24); var b = put(new F.Button(), "Let go", x0 + 78, 351, 56, 26); b.Click += (s, e) => Put("let go", k.Text); return k; }).ToArray();
+    var swap = put(new F.Button(), "Swap", 508, 351, 48, 26); swap.Click += (s, e) => { var held = keys[0].Text; keys[0].Text = keys[1].Text; keys[1].Text = held; };
+    var danger = new F.MenuItem("Danger") { Enabled = false }; danger.MenuItems.Add(new F.MenuItem("Erase", (s, e) => Put("menu", "Erase"))); var file = new F.MenuItem("File"); file.MenuItems.Add(new F.MenuItem("New", (s, e) => Put("menu", "New"))); file.MenuItems.Add(danger); f.Menu = new F.MainMenu(new[] { file });
+    f.KeyDown += (s, e) => Put("key", e.KeyCode.ToString()); f.Shown += (s, e) => f.ActiveControl = null; F.Application.Run(f);
+  }
+  static T Named<T>(T e, string name) where T : W.DependencyObject { W.Automation.AutomationProperties.SetName(e, name); return e; }
+  static void Wpf(string title, int x, int y) {
+    var w = new W.Window { Title = title, Left = x, Top = y, Width = 580, Height = 440, ShowActivated = false, WindowStartupLocation = W.WindowStartupLocation.Manual }; var c = new WC.Canvas();
+    Action<W.FrameworkElement, int, int, int, int> put = (e, l, t, wide, high) => { WC.Canvas.SetLeft(e, l); WC.Canvas.SetTop(e, t); e.Width = wide; e.Height = high; c.Children.Add(e); };
+    Func<string, WC.Button> button = name => { var b = new WC.Button { Content = name }; b.Click += (s, e) => Put("click", name); b.PreviewMouseDown += (s, e) => Put("mouse", name); return b; };
+    var clock = new WC.TextBlock(); put(clock, 420, 10, 120, 22); var tick = new W.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; tick.Tick += (s, e) => clock.Text = DateTime.Now.ToString("HH:mm:ss.f"); tick.Start();
+    put(button("Under"), 20, 14, 130, 26); put(button("Over"), 10, 10, 150, 34); put(button("Plain"), 180, 10, 90, 30); var off = button("Off"); off.IsEnabled = false; put(off, 280, 10, 90, 30);
+    var ask = new WC.Button { Content = "Ask" }; ask.Click += (s, e) => Put("dialog", W.MessageBox.Show(w, "Really?", title + " Sure", W.MessageBoxButton.OKCancel).ToString()); put(ask, 180, 50, 90, 30);
+    var tickbox = new WC.CheckBox { Content = "Tick" }; tickbox.Checked += (s, e) => Put("tick", "True"); tickbox.Unchecked += (s, e) => Put("tick", "False"); put(tickbox, 280, 50, 90, 30);
+    foreach (var n in new[] { "Note", "Next", "Fixed" }) { var name = n; var t = Named(new WC.TextBox { Text = name == "Note" ? "kept" : name == "Fixed" ? "as it was" : "", IsReadOnly = name == "Fixed" }, name); t.TextChanged += (s, e) => Put(name, t.Text); put(t, 10, name == "Note" ? 60 : name == "Next" ? 90 : 120, 150, 24); }
+    var all = new ObservableCollection<Bill>(Bills.Select(n => new Bill { Text = n })); var list = Named(new WC.ListBox { ItemsSource = all }, "Bills"); WC.VirtualizingStackPanel.SetVirtualizationMode(list, WC.VirtualizationMode.Recycling);
+    var row = new W.FrameworkElementFactory(typeof(WC.StackPanel)); row.SetValue(WC.StackPanel.OrientationProperty, WC.Orientation.Horizontal); var words = new W.FrameworkElementFactory(typeof(WC.TextBlock)); words.SetBinding(WC.TextBlock.TextProperty, new W.Data.Binding("Text"));
+    var del = new W.FrameworkElementFactory(typeof(WC.Button)); del.SetValue(WC.Button.ContentProperty, "Delete"); del.AddHandler(WC.Button.ClickEvent, new W.RoutedEventHandler((s, e) => { var l = ((WC.Button)s).DataContext as Bill; Put("deleted", l == null ? "a removed one" : l.Text); if (l != null) all.Remove(l); })); row.AppendChild(words); row.AppendChild(del); list.ItemTemplate = new W.DataTemplate { VisualTree = row };
+    list.SelectionChanged += (s, e) => Put("chosen", list.SelectedItem == null ? "" : ((Bill)list.SelectedItem).Text); put(list, 10, 160, 200, 200);
+    var pay = new WC.Button { Content = "Pay" }; pay.Click += (s, e) => { Put("paid", "once"); c.Children.Remove(pay); }; put(pay, 230, 160, 90, 30);
+    var card = new WC.Label { Content = "Card", Background = W.Media.Brushes.Gold }; card.MouseDown += (s, e) => Put("mouse", "Card"); card.MouseMove += (s, e) => { if (e.LeftButton == W.Input.MouseButtonState.Pressed) Put("dragged", W.DragDrop.DoDragDrop(card, "card", W.DragDropEffects.Copy).ToString()); }; put(card, 230, 210, 90, 40);
+    var box = new WC.Label { Content = "Box", Background = W.Media.Brushes.SkyBlue, AllowDrop = true }; box.Drop += (s, e) => Put("dropped", "Box"); put(box, 340, 210, 120, 60);
+    var hands = new System.Collections.Generic.Dictionary<string, WC.TextBox>(); int top = 275; foreach (var n in new[] { "Hand", "Late", "Four" }) { foreach (var name in new[] { n, n + " next" }) { var own = name; var t = Named(new WC.TextBox { Text = own.EndsWith("next") ? "precious" : "" }, own); put(t, own == n ? 230 : 340, top, 100, 24); t.TextChanged += (s, e) => Put(own, t.Text); hands[own] = t; } top += 25; }
+    hands["Hand"].GotKeyboardFocus += (s, e) => hands["Hand next"].Focus(); hands["Late"].GotKeyboardFocus += (s, e) => { var t = new W.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) }; t.Tick += (o, v) => { t.Stop(); hands["Late next"].Focus(); }; t.Start(); }; hands["Four"].TextChanged += (s, e) => { if (hands["Four"].Text.Length == 4 && hands["Four"].IsKeyboardFocused) hands["Four next"].Focus(); };
+    var keys = new[] { 230, 370 }.Select((x0, i) => { var k = Named(new WC.TextBox { Text = i == 0 ? "KEY_ONE" : "KEY_TWO" }, "Key"); put(k, x0, 352, 75, 24); var b = new WC.Button { Content = "Let go" }; b.Click += (s, e) => Put("let go", k.Text); put(b, x0 + 78, 351, 56, 26); return k; }).ToArray();
+    var swap = new WC.Button { Content = "Swap" }; swap.Click += (s, e) => { var held = keys[0].Text; keys[0].Text = keys[1].Text; keys[1].Text = held; }; put(swap, 508, 351, 48, 26);
+    var menu = new WC.Menu(); var file = new WC.MenuItem { Header = "File" }; var fresh = new WC.MenuItem { Header = "New" }; fresh.Click += (s, e) => Put("menu", "New"); var danger = new WC.MenuItem { Header = "Danger", IsEnabled = false }; var erase = new WC.MenuItem { Header = "Erase" }; erase.Click += (s, e) => Put("menu", "Erase"); danger.Items.Add(erase); file.Items.Add(fresh); file.Items.Add(danger); menu.Items.Add(file); put(menu, 340, 100, 120, 22);
+    w.PreviewKeyDown += (s, e) => Put("key", e.Key.ToString()); w.Content = c; new W.Application().Run(w);
+  }
+  [STAThread] static void Main(string[] a) { SetProcessDPIAware(); log = new StreamWriter(a[1], false, new UTF8Encoding(false)); F.Application.EnableVisualStyles(); if (a[0] == "forms") Forms(a[2], int.Parse(a[3]), int.Parse(a[4])); else Wpf(a[2], int.Parse(a[3]), int.Parse(a[4])); }
+}

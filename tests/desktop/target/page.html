@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Ecu Page</title>
+<style>body{margin:0;font:14px sans-serif}*{box-sizing:border-box}.a{position:absolute}</style>
+<input class="a" id="note" aria-label="Note" style="left:10px;top:10px;width:300px;height:40px">
+<button class="a" id="save" style="left:320px;top:10px;width:90px;height:30px">Save</button>
+<label class="a" style="left:320px;top:50px"><input type="checkbox" id="bold">Bold</label>
+<div class="a" id="rows" role="listbox" aria-label="Rows" tabindex="0" style="left:10px;top:70px;width:200px;height:300px;overflow:auto"></div>
+<canvas class="a" id="draw" width="290" height="300" style="left:220px;top:80px"></canvas>
+<script>
+// Reports each event to the bench over a local port, with whether the browser counts it as a person's
+const put = (got, detail = '') => fetch('/log', { method: 'POST', body: JSON.stringify({ at: performance.timeOrigin + performance.now(),  t: Date.now(), got, detail: String(detail) }), keepalive: true });
+const $ = (id) => document.getElementById(id);
+const count = Number(new URLSearchParams(location.search).get('rows')) || 200;
+for (let i = 1; i <= count; i++) { const d = document.createElement('div'); d.textContent = 'Row ' + i; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false'); d.onclick = (e) => { d.setAttribute('aria-selected', 'true'); put('select', d.textContent); }; $('rows').append(d); }
+$('note').oninput = () => put('text', $('note').value.replaceAll('"', "'"));
+$('save').onclick = (e) => put('click', 'Save trusted=' + e.isTrusted);
+$('bold').onchange = () => put('check', $('bold').checked);
+$('rows').onscroll = () => put('scroll', $('rows').scrollTop);
+$('rows').oncontextmenu = (e) => { e.preventDefault(); put('context', 'opened'); };
+addEventListener('keydown', (e) => put('key', e.key));
+addEventListener('focus', () => put('activated')); addEventListener('blur', () => put('deactivated'));
+const c = $('draw'), g = c.getContext('2d'); g.fillStyle = 'steelblue'; g.fillRect(0, 0, 290, 300); g.fillStyle = 'gold'; g.beginPath(); g.arc(50, 50, 30, 0, 7); g.fill();
+c.onmousedown = (e) => put(e.button ? 'canvas-Right' : 'canvas-Left', e.offsetX + ',' + e.offsetY);
+const seen = () => put('visible', document.visibilityState); seen(); document.addEventListener('visibilitychange', seen);
+// ?clock=1 shows the time and counts drawn frames, to see whether a read is up to date
+if (new URLSearchParams(location.search).get('clock')) {
+  const at = document.createElement('p'), drawn = document.createElement('p'); let frames = 0;
+  document.body.append(at, drawn);
+  setInterval(() => { at.textContent = 'clock ' + Date.now(); }, 100);
+  const step = () => { drawn.textContent = 'frame ' + ++frames; requestAnimationFrame(step); }; step();
+}
+// ?file=1 has a field that opens Windows' own Open dialog
+if (new URLSearchParams(location.search).get('file')) {
+  const field = document.createElement('input'); field.type = 'file'; field.className = 'a'; field.setAttribute('aria-label', 'Attach'); field.style = 'left:10px;top:378px;width:260px'; field.onchange = () => put('file', field.files[0]?.name); document.body.append(field);
+}
+// ?mouse=1 tells of each part of a press, to see where one is lost
+if (new URLSearchParams(location.search).get('mouse')) {
+  for (const kind of ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'mousedown', 'mouseup', 'click', 'contextmenu']) document.addEventListener(kind, (e) => put('mouse', `${kind} ${e.clientX},${e.clientY} on ${e.target.textContent?.slice(0, 8) || e.target.id || e.target.nodeName} button ${e.button}/${e.buttons}`), true);
+  addEventListener('resize', () => put('mouse', `size ${innerWidth}x${innerHeight}`));
+}
+put('started', 'page');
+</script>

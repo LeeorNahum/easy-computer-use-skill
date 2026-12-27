@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>TITLE</title>
+<style>body{font:14px sans-serif;margin:20px}#menu{width:140px}#menu button{width:140px;height:36px;display:block}#entries{display:none}#menu:hover #entries{display:block}</style>
+<div id=menu><button id=more>More</button><div id=entries><button>Copy link</button><button>Archive</button></div></div>
+<script>
+const put=(got)=>fetch('/log',{method:'POST',body:JSON.stringify({ at: performance.timeOrigin + performance.now(), got,detail:''}),keepalive:true});
+more.onclick=()=>put('click More');for(const b of entries.children)b.onclick=()=>put('entry '+b.textContent);menu.onmouseenter=()=>put('opened');menu.onmouseleave=()=>put('closed');
+</script>
